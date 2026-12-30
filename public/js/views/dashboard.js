@@ -18,6 +18,25 @@ function matchCards(list) {
     </div>`).join('')}</div>`;
 }
 
+function heroNextMatch(m, fallbackTitle, fallbackSub) {
+  if (!m) return `<div class="hero-card"><div class="hero-eyebrow">CCAF</div>
+    <h2>${fallbackTitle}</div><p>${fallbackSub}</div></div>`;
+  return `<div class="hero-card rowclick" data-match="${m.id}" style="cursor:pointer">
+    <div class="hero-eyebrow">Próximo jogo · ${ui.fmtDateTime(m.date_time)}</div>
+    <div class="hero-match">
+      <div class="hero-team">${ui.crest(m.home, 'crest-lg')}<span>${ui.esc(m.home?.name || 'A definir')}</span></div>
+      <div class="hero-vs">${m.placar || '×'}</div>
+      <div class="hero-team">${ui.crest(m.away, 'crest-lg')}<span>${ui.esc(m.away?.name || 'A definir')}</span></div>
+    </div>
+    <p>${ui.esc(m.competition?.name || '')}${m.venue ? ' · ' + ui.esc(m.venue) : ''}</div>
+  </div>`;
+}
+function quickActions(items) {
+  return `<div class="quick-actions">${items.map(i => `
+    <a class="quick-tile" href="${i.link}"><span class="qt-ico ${i.cls || ''}">${ui.icons[i.icon] || ''}</span>
+    <span class="qt-title">${i.label}</span>${i.count ? `<b class="quick-count">${i.count}</b>` : ''}</a>`).join('')}</div>`;
+}
+
 export default async function (el) {
   const d = await api.get('/dashboard');
   const u = store.user;
@@ -37,14 +56,23 @@ export default async function (el) {
 
     el.innerHTML = `
     <div class="page-head">
-      <div><div class="page-title">Painel da CCAF</div>
-      <div class="page-sub">Visão geral da administração — ${ui.fmtDate(new Date().toISOString())}</div></div>
+      <div><div class="page-title">Olá, ${ui.esc(u.full_name.split(' ')[0])} 👋</div>
+      <div class="page-sub">O que precisa de você hoje · ${ui.fmtDate(new Date().toISOString())}</div></div>
       <div class="page-actions">
         <a class="btn btn-outline" href="#/competicoes">${ui.icons.trophy} Competição</a>
         <a class="btn btn-outline" href="#/clubes">${ui.icons.club} Clube</a>
         <a class="btn btn-accent" href="#/administracao?tab=usuarios">${ui.icons.users} Criar acesso</a>
       </div>
     </div>
+    ${heroNextMatch(d.proximas_partidas?.[0], 'Nenhum jogo marcado', 'Crie um campeonato e gere a tabela em poucos cliques.')}
+    ${quickActions([
+      { label: 'Novo campeonato', icon: 'trophy', link: '#/competicoes', cls: 'yellow' },
+      { label: 'Súmulas pra homologar', icon: 'file', link: '#/partidas?sumulas=1&sheet=preenchida', count: p.sumulas_aguardando || '' },
+      { label: 'Solicitações', icon: 'doc', link: '#/administracao?tab=solicitacoes', count: pendItems.reduce((a, i) => a + i.v, 0) || '' },
+      { label: 'Clubes', icon: 'club', link: '#/clubes' },
+      { label: 'Jogadores', icon: 'users', link: '#/jogadores' },
+      { label: 'Mensagens', icon: 'mail', link: '#/mensagens' },
+    ])}
     <div class="grid cols-4" style="margin-bottom:18px">
       <div class="stat"><div class="stat-ico navy">${ui.icons.club}</div><div><div class="stat-num">${t.clubes_ativos}</div><div class="stat-label">Clubes ativos</div></div></div>
       <div class="stat"><div class="stat-ico green">${ui.icons.users}</div><div><div class="stat-num">${t.jogadores}</div><div class="stat-label">Jogadores cadastrados</div></div></div>
@@ -90,7 +118,7 @@ export default async function (el) {
   if (d.perfil === 'dirigente') {
     el.innerHTML = `
     <div class="page-head">
-      <div><div class="page-title">Painel do Dirigente</div>
+      <div><div class="page-title">Olá, ${ui.esc(u.full_name.split(' ')[0])} 👋</div>
       <div class="page-sub">${ui.esc(d.clube?.name || '')} ${ui.testBadge(d.clube?.is_test)} ${ui.badge(d.clube?.status || '')}</div></div>
       <div class="page-actions">
         <a class="btn btn-outline" href="#/jogadores">${ui.icons.users} Elenco</a>
@@ -98,6 +126,15 @@ export default async function (el) {
         <a class="btn btn-accent" href="#/mensagens">${ui.icons.mail} Mensagens${d.mensagens_nao_lidas ? ` (${d.mensagens_nao_lidas})` : ''}</a>
       </div>
     </div>
+    ${heroNextMatch(d.proximas_partidas?.[0], 'Nenhum jogo marcado', 'Quando a CCAF marcar, aparece aqui.')}
+    ${quickActions([
+      { label: 'Meu elenco', icon: 'users', link: '#/jogadores', cls: 'yellow' },
+      { label: 'Meu clube', icon: 'home', link: '#/meu-clube' },
+      { label: 'Campeonatos', icon: 'trophy', link: '#/competicoes' },
+      { label: 'Movimentações', icon: 'swap', link: '#/movimentacoes' },
+      { label: 'Mensagens', icon: 'mail', link: '#/mensagens', count: d.mensagens_nao_lidas || '' },
+      { label: 'Minha conta', icon: 'user', link: '#/perfil' },
+    ])}
     <div class="grid cols-4" style="margin-bottom:18px">
       <div class="stat"><div class="stat-ico navy">${ui.icons.users}</div><div><div class="stat-num">${d.elenco}</div><div class="stat-label">Jogadores no elenco</div></div></div>
       <div class="stat"><div class="stat-ico yellow">${ui.icons.doc}</div><div><div class="stat-num">${d.pendencias.length}</div><div class="stat-label">Solicitações em análise</div></div></div>
@@ -139,6 +176,13 @@ export default async function (el) {
       <a class="btn btn-accent" href="#/mensagens">${ui.icons.mail} Mensagens${d.mensagens_nao_lidas ? ` (${d.mensagens_nao_lidas})` : ''}</a>
     </div>
   </div>
+  ${heroNextMatch(d.proximas_partidas?.[0], 'Nenhum jogo marcado', 'Quando seu clube jogar, aparece aqui.')}
+  ${quickActions([
+    { label: 'Minha carteirinha', icon: 'file', link: `#/jogadores/${j?.id || ''}`, cls: 'yellow' },
+    { label: 'Meu clube', icon: 'home', link: '#/meu-clube' },
+    { label: 'Campeonatos', icon: 'trophy', link: '#/competicoes' },
+    { label: 'Mensagens', icon: 'mail', link: '#/mensagens', count: d.mensagens_nao_lidas || '' },
+  ])}
   <div class="grid cols-3" style="margin-bottom:18px">
     <div class="stat"><div class="stat-ico green">${ui.icons.ball}</div><div><div class="stat-num">${d.stats.gols}</div><div class="stat-label">Gols (homologados)</div></div></div>
     <div class="stat"><div class="stat-ico yellow">${ui.icons.card}</div><div><div class="stat-num">${d.stats.amarelos}</div><div class="stat-label">Cartões amarelos</div></div></div>

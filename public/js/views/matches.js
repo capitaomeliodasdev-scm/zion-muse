@@ -14,7 +14,7 @@ export default async function (el, { query }) {
   if (query.club_id) qs.set('club_id', query.club_id);
   const matches = await api.get('/matches' + (qs.toString() ? '?' + qs : ''));
 
-  const title = query.sumulas === '1' ? 'Súmulas' : 'Partidas';
+  const title = query.sumulas === '1' ? 'Súmulas' : 'Jogos';
   const sub = query.sumulas === '1' ? 'Preenchimento e homologação de súmulas' :
     staff ? 'Agenda e resultados oficiais' : 'Partidas e resultados';
 
@@ -49,14 +49,27 @@ export default async function (el, { query }) {
     </div>
     <button class="btn btn-outline" id="filter-btn">${ui.icons.filter} Filtrar</button>
   </div>
-  <div class="card">
-    <div class="card-head"><h3>${matches.length} partida(s)</h3></div>
-    <div class="table-wrap" style="border:none">
-      ${matches.length ? `<table class="tbl">
-        <thead><tr><th>Rod</th><th>Mandante</th><th class="num">Placar</th><th>Visitante</th><th>Data / hora</th><th>Situação</th><th>Súmula</th></tr></thead>
-        <tbody>${matches.map(m => ui.matchRowHtml(m, { showComp: !query.competition_id })).join('')}</tbody>
-      </table>` : ui.emptyState('Nenhuma partida encontrada')}
-    </div>
+  <div class="chip-row">
+    <a class="chip ${!query.status && !query.sheet ? 'active' : ''}" href="#/partidas${query.sumulas === '1' ? '?sumulas=1' : ''}">Todos</a>
+    <a class="chip ${query.status === 'agendada' ? 'active' : ''}" href="#/partidas?status=agendada">Próximos</a>
+    <a class="chip ${query.sheet === 'pendente' ? 'active' : ''}" href="#/partidas?sumulas=1&sheet=pendente">Súmula pendente</a>
+    <a class="chip ${query.sheet === 'preenchida' ? 'active' : ''}" href="#/partidas?sumulas=1&sheet=preenchida">Pra homologar</a>
+    <a class="chip ${query.sheet === 'homologada' ? 'active' : ''}" href="#/partidas?sheet=homologada">Resultados oficiais</a>
+  </div>
+  <div class="match-list">
+    ${matches.length ? matches.map(m => `
+    <div class="match-card rowclick" data-match="${m.id}">
+      <div class="match-meta">
+        <span>${m.phase ? ui.esc(m.phase) : m.round ? m.round + 'ª rodada' : 'Jogo'}${m.competition ? ' · ' + ui.esc(m.competition.name) : ''}</span>
+        ${ui.badge(m.sheet_status)}
+      </div>
+      <div class="match-teams">
+        <div class="match-team">${ui.crest(m.home)}<span class="mt-name">${ui.esc(m.home?.name || 'A definir')}</span></div>
+        <div class="match-score">${m.home_score ?? '–'}<span class="ms-x">×</span>${m.away_score ?? '–'}</div>
+        <div class="match-team"><span class="mt-name">${ui.esc(m.away?.name || 'A definir')}</span>${ui.crest(m.away)}</div>
+      </div>
+      <div class="match-foot">${ui.fmtDateTime(m.date_time)}${m.venue ? ' · ' + ui.esc(m.venue) : ''} · ${ui.STATUS_LABEL[m.status] || m.status}</div>
+    </div>`).join('') : ui.emptyState('Nenhum jogo encontrado', 'Ajuste os filtros ou crie uma partida.')}
   </div>`;
 
   ui.bindMatchRows(el);

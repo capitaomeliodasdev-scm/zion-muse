@@ -22,7 +22,7 @@ export default async function (el, { params, query }) {
   const tabs = [
     { id: 'visao', label: 'Visão geral' },
     { id: 'classificacao', label: 'Classificação' },
-    { id: 'partidas', label: 'Partidas', count: matches.length },
+    { id: 'partidas', label: 'Jogos', count: matches.length },
     { id: 'jogadores', label: 'Jogadores inscritos', count: comp.clubs.length && null },
     { id: 'artilharia', label: 'Artilharia' },
     { id: 'estatisticas', label: 'Estatísticas' },
@@ -145,7 +145,7 @@ export default async function (el, { params, query }) {
 
   else if (tab === 'partidas') {
     body.innerHTML = `<div class="card">
-      <div class="card-head"><h3>Partidas (${matches.length})</h3>
+      <div class="card-head"><h3>Jogos (${matches.length})</h3>
         <div class="spacer"><a class="btn btn-sm btn-outline" href="#/partidas?competition_id=${comp.id}">Gerenciar</a></div></div>
       <div class="table-wrap" style="border:none">
         ${matches.length ? `<table class="tbl">

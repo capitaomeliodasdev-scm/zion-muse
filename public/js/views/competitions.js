@@ -14,9 +14,9 @@ export default async function (el, { query }) {
 
   el.innerHTML = `
   <div class="page-head">
-    <div><div class="page-title">Competições</div>
+    <div><div class="page-title">Campeonatos</div>
     <div class="page-sub">Campeonatos organizados pela CCAF</div></div>
-    ${staff && can('competitions.manage') ? `<div class="page-actions"><button class="btn btn-accent" id="new-comp">${ui.icons.plus} Criar competição</button></div>` : ''}
+    ${staff && can('competitions.manage') ? `<div class="page-actions"><button class="btn btn-accent" id="new-comp">${ui.icons.plus} Criar campeonato</button></div>` : ''}
   </div>
   <div class="filters">
     <div class="field" style="flex:1;max-width:300px">
@@ -65,7 +65,7 @@ export default async function (el, { query }) {
   const newBtn = el.querySelector('#new-comp');
   if (newBtn) newBtn.addEventListener('click', () => {
     const m = ui.modal({
-      title: 'Criar competição',
+      title: 'Criar campeonato',
       body: `<form id="nc-form" class="form-grid cols-2">
         <div class="field" style="grid-column:1/-1"><label>Nome *</label><input class="input" name="name" required placeholder="Ex.: Copa CCAF 2027"></div>
         <div class="field"><label>Modalidade</label><input class="input" name="modality" value="Futebol de Campo"></div>

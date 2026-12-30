@@ -127,33 +127,36 @@ document.addEventListener('keydown', (e) => {
 });
 
 const MENU = [
-  { hash: '#/dashboard', label: 'Painel', icon: 'dashboard', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'] },
+  { group: 'Principal' },
+  { hash: '#/dashboard', label: 'Início', icon: 'dashboard', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'] },
+  { hash: '#/competicoes', label: 'Campeonatos', icon: 'trophy', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'] },
+  { hash: '#/partidas', label: 'Jogos', icon: 'calendar', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'] },
+  { hash: '#/partidas?sumulas=1', label: 'Súmulas', icon: 'file', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'], view: 'sumulas' },
+  { hash: '#/mensagens', label: 'Mensagens', icon: 'mail', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'], badge: 'messages' },
+  { group: 'Gestão' },
   { hash: '#/meu-clube', label: 'Meu Clube', icon: 'home', roles: ['dirigente', 'jogador'] },
-  { hash: '#/competicoes', label: 'Competições', icon: 'trophy', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'] },
   { hash: '#/clubes', label: 'Clubes', icon: 'club', roles: ['admin', 'auxiliar'] },
   { hash: '#/jogadores', label: 'Jogadores', icon: 'users', roles: ['admin', 'auxiliar', 'dirigente'] },
-  { hash: '#/partidas', label: 'Partidas', icon: 'calendar', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'] },
-  { hash: '#/partidas?sumulas=1', label: 'Súmulas', icon: 'file', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'], view: 'sumulas' },
   { hash: '#/estatisticas', label: 'Estatísticas', icon: 'chart', roles: ['admin', 'auxiliar', 'dirigente'] },
-  { hash: '#/mensagens', label: 'Mensagens', icon: 'mail', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'], badge: 'messages' },
   { hash: '#/solicitacoes', label: 'Solicitações', icon: 'doc', roles: ['dirigente'] },
   { hash: '#/movimentacoes', label: 'Movimentações', icon: 'swap', roles: ['admin', 'auxiliar', 'dirigente'] },
   { hash: '#/administracao', label: 'Administração', icon: 'cog', roles: ['admin', 'auxiliar'], perm: 'users.manage|audit.view|clubs.manage|players.manage|transfers.manage' },
+  { group: 'Conta' },
   { hash: '#/perfil', label: 'Minha Conta', icon: 'user', roles: ['admin', 'auxiliar', 'dirigente', 'jogador'] },
 ];
 
 const ROUTES = {
   '#/login': { view: login, public: true, title: 'Entrar' },
   '#/trocar-senha': { view: changePassword, title: 'Troca de senha' },
-  '#/dashboard': { view: dashboard, title: 'Painel' },
+  '#/dashboard': { view: dashboard, title: 'Início' },
   '#/clubes': { view: clubs, title: 'Clubes' },
   '#/clubes/:id': { view: club, title: 'Clube' },
   '#/meu-clube': { view: club, title: 'Meu Clube', mine: true },
   '#/jogadores': { view: players, title: 'Jogadores' },
   '#/jogadores/:id': { view: player, title: 'Jogador' },
-  '#/competicoes': { view: competitions, title: 'Competições' },
+  '#/competicoes': { view: competitions, title: 'Campeonatos' },
   '#/competicoes/:id': { view: competition, title: 'Competição' },
-  '#/partidas': { view: matches, title: 'Partidas' },
+  '#/partidas': { view: matches, title: 'Jogos' },
   '#/partidas/:id': { view: match, title: 'Partida' },
   '#/mensagens': { view: messages, title: 'Central de Mensagens' },
   '#/mensagens/:id': { view: messages, title: 'Conversa' },
@@ -188,6 +191,7 @@ function matchRoute(hash) {
 function buildShell() {
   const u = store.user;
   const visible = MENU.filter(m => {
+    if (m.group) return true;
     if (!m.roles.includes(u.role)) return false;
     if (m.perm) {
       const perms = m.perm.split('|');
@@ -203,8 +207,9 @@ function buildShell() {
         <div class="brand-badge"><img src="/assets/logo.png" alt="CCAF"></div>
         <div><div class="brand-name">APP CCAF</div><div class="brand-sub">Confederação</div></div>
       </div>
-      <div class="sidebar-label">Navegação</div>
-      <nav id="nav">${visible.map(m => `
+      <nav id="nav">${visible.map(m => m.group
+        ? `<div class="nav-section">${m.group}</div>`
+        : `
         <div class="nav-item" data-nav="${m.hash}" data-view="${m.view || ''}">
           ${ui.icons[m.icon] || ''}
           <span>${m.label}</span>
@@ -235,9 +240,9 @@ function buildShell() {
     </div>
     <nav class="bottom-nav" id="bottom-nav">
       ${[
-        { hash: '#/dashboard', label: 'Painel', icon: 'dashboard' },
-        { hash: '#/competicoes', label: 'Competições', icon: 'trophy' },
-        { hash: '#/partidas', label: 'Partidas', icon: 'calendar' },
+        { hash: '#/dashboard', label: 'Início', icon: 'dashboard' },
+        { hash: '#/competicoes', label: 'Campeonatos', icon: 'trophy' },
+        { hash: '#/partidas', label: 'Jogos', icon: 'calendar' },
         { hash: '#/mensagens', label: 'Mensagens', icon: 'mail', badge: true },
         { hash: '#/perfil', label: 'Conta', icon: 'user' },
       ].map(m => `
