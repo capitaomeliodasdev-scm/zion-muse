@@ -864,3 +864,204 @@ html[data-theme="dark"] .chip.active { background: var(--yellow); border-color: 
 .quick-count { position: absolute; top: 12px; right: 12px; background: var(--yellow); color: #3A2A00; border-radius: 999px; min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; padding: 0 7px; }
 .match-list { display: grid; gap: 0; }
 .match-foot { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); color: var(--muted); font-size: 12.5px; text-align: center; }
+
+/* ============================================================
+   Design v3 mobile premium (2026-12-30)
+   Referências: Heja/Spond/Apple — nada quadrado: raios grandes,
+   pílulas, sombras macias em camadas, barra flutuante.
+   ============================================================ */
+:root {
+  --radius: 24px;
+  --radius-sm: 16px;
+  --shadow: 0 1px 2px rgba(8,23,51,.04), 0 8px 24px -12px rgba(8,23,51,.14), 0 24px 48px -28px rgba(8,23,51,.22);
+  --shadow-lg: 0 2px 6px rgba(8,23,51,.06), 0 18px 44px -16px rgba(8,23,51,.28), 0 40px 80px -40px rgba(8,23,51,.35);
+}
+body {
+  background:
+    radial-gradient(900px 460px at 88% -140px, rgba(255,184,28,.12), transparent 62%),
+    radial-gradient(820px 520px at -12% 4%, rgba(0,166,81,.08), transparent 56%),
+    linear-gradient(180deg, #F8FAFD 0%, var(--bg) 340px);
+  background-attachment: fixed;
+}
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(900px 460px at 88% -140px, rgba(255,184,28,.07), transparent 62%),
+    radial-gradient(820px 520px at -12% 4%, rgba(0,166,81,.06), transparent 56%),
+    linear-gradient(180deg, #0A1730 0%, var(--bg) 340px);
+  background-attachment: fixed;
+}
+
+/* Tipografia premium */
+.page-title, .topbar-title, .card-head h3, .hero-card h2,
+.login-hero h1, .login-card h2, .modal-head h3 { letter-spacing: -.03em; }
+.stat-num, .match-score, .hero-vs, .tbl .num, .score-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Raios grandes em tudo */
+.card { border-radius: 24px; box-shadow: var(--shadow); }
+.card-pad { padding: 22px; }
+.card-head { padding: 18px 22px; }
+.stat { border-radius: 22px; box-shadow: var(--shadow); }
+.stat-ico { border-radius: 50%; }
+.btn { border-radius: 999px; padding: 11px 20px; box-shadow: 0 10px 24px -14px rgba(8,23,51,.45); }
+.btn-sm { border-radius: 999px; padding: 8px 15px; box-shadow: none; }
+.btn-outline, .btn-ghost { box-shadow: none; }
+.icon-btn { border-radius: 50%; }
+.user-chip { border-radius: 999px; }
+.avatar { border-radius: 50%; }
+.input, select.input, textarea.input { border-radius: 16px; }
+.badge { border-radius: 999px; }
+.chip { border-radius: 999px; }
+.crest, .crest-initials { border-radius: 12px; }
+.crest-lg, .crest-initials.lg { border-radius: 20px; }
+.dropdown { border-radius: 22px; box-shadow: var(--shadow-lg); }
+.toast { border-radius: 18px; box-shadow: var(--shadow-lg); }
+.search-box { border-radius: 24px; box-shadow: var(--shadow-lg); }
+.nav-item { border-radius: 999px; }
+.task-item { border-radius: 20px; box-shadow: var(--shadow); }
+.task-item .task-ico { border-radius: 50%; }
+.hero-card { border-radius: 28px; }
+.quick-tile { border-radius: 22px; }
+.quick-tile .qt-ico { border-radius: 50%; }
+.match-card { border-radius: 24px; box-shadow: var(--shadow); }
+.modal { border-radius: 28px; box-shadow: var(--shadow-lg); }
+.modal-head .x { border-radius: 50%; }
+.login-logo { border-radius: 24px; }
+
+/* Tabelas dentro de card arredondado */
+.table-wrap { border-radius: 20px; }
+.card .table-wrap { border-radius: 0 0 24px 24px; }
+.tbl td { padding: 15px 16px; }
+.tbl .pos { border-radius: 50%; }
+
+/* Espaçamento consistente */
+.grid { gap: 14px; }
+.page-head { margin-bottom: 18px; }
+.hero-card, .quick-actions { margin-bottom: 16px; }
+
+/* Celular: cara de app */
+@media (max-width: 900px) {
+  .content { padding: 16px 16px calc(118px + env(safe-area-inset-bottom)); }
+  .page-head { margin-bottom: 14px; gap: 10px; }
+  .page-title { font-size: 25px; }
+  .grid { gap: 14px; }
+  .card-pad { padding: 18px; }
+  .card-head { padding: 16px 18px; }
+
+  /* Topbar compacta translúcida */
+  .topbar {
+    padding: 9px 14px; gap: 10px;
+    background: rgba(255,255,255,.72);
+    backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    border-bottom: 1px solid rgba(226,232,240,.65);
+  }
+  html[data-theme="dark"] .topbar {
+    background: rgba(10,20,36,.72);
+    border-bottom-color: rgba(255,255,255,.07);
+  }
+  .topbar-title { font-size: 17px; }
+  .topbar-sub { font-size: 11.5px; }
+  .icon-btn { width: 42px; height: 42px; }
+  .user-chip { padding: 4px; }
+
+  /* Barra inferior flutuante em pílula */
+  .bottom-nav {
+    left: 14px; right: 14px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    border-radius: 28px; border: 1px solid rgba(226,232,240,.8);
+    background: rgba(255,255,255,.86);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 18px 44px -14px rgba(8,23,51,.38), 0 4px 14px -6px rgba(8,23,51,.22);
+    padding: 7px;
+  }
+  html[data-theme="dark"] .bottom-nav {
+    background: rgba(13,25,44,.88);
+    border-color: rgba(255,255,255,.09);
+    box-shadow: 0 18px 44px -14px rgba(0,0,0,.65), 0 4px 14px -6px rgba(0,0,0,.5);
+  }
+  .bottom-item {
+    min-height: 54px; padding: 7px 2px 5px; border-radius: 999px;
+    font-size: 10.5px; gap: 3px; transition: background .18s, color .18s;
+  }
+  .bottom-item svg { width: 22px; height: 22px; }
+  .bottom-item.active {
+    background: linear-gradient(180deg, #FFC53D, var(--yellow));
+    color: #4A3400;
+    box-shadow: 0 10px 22px -10px rgba(255,184,28,.85);
+  }
+  .bottom-item.active svg { color: #4A3400; }
+  html[data-theme="dark"] .bottom-item.active {
+    background: linear-gradient(180deg, #FFC53D, var(--yellow)); color: #2A1D00;
+  }
+  html[data-theme="dark"] .bottom-item.active svg { color: #2A1D00; }
+  .bottom-badge { top: 2px; }
+
+  /* Hero e atalhos */
+  .hero-card { border-radius: 28px; padding: 22px; }
+  .quick-actions { grid-template-columns: repeat(3, 1fr); gap: 11px; }
+  .quick-tile {
+    min-height: 98px; padding: 14px 8px; border-radius: 20px;
+    align-items: center; text-align: center; gap: 9px;
+  }
+  .quick-tile .qt-ico { width: 48px; height: 48px; border-radius: 50%; }
+  .quick-tile .qt-title { font-size: 12.5px; line-height: 1.25; }
+  .quick-tile .qt-sub { display: none; }
+  .quick-count { top: 8px; right: 8px; }
+
+  /* Stats em 2 colunas */
+  .grid.cols-4, .grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+  .stat { padding: 16px; gap: 11px; border-radius: 22px; }
+  .stat-num { font-size: 26px; }
+  .stat-label { font-size: 12px; }
+
+  /* Jogo */
+  .match-card { border-radius: 24px; padding: 18px; }
+  .match-card + .match-card { margin-top: 14px; }
+
+  /* Filtros empilhados, largura total */
+  .filters { flex-direction: column; align-items: stretch; gap: 10px; }
+  .filters .field { min-width: 0; width: 100%; }
+  .filters .btn { width: 100%; justify-content: center; min-height: 50px; }
+  .input, select.input, textarea.input { min-height: 52px; font-size: 16px; }
+
+  /* Modal como folha inferior */
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal { border-radius: 28px 28px 0 0; max-height: 94dvh; }
+  .modal-head { padding: 20px 22px 14px; }
+  .modal-body { padding: 18px 22px; }
+  .modal-foot { padding: 14px 22px calc(16px + env(safe-area-inset-bottom)); }
+  .modal-foot .btn { flex: 1; justify-content: center; min-height: 52px; }
+
+  /* Login: card sobe sobre o hero */
+  .login-hero { padding: 30px 24px 58px; min-height: 0; }
+  .login-hero h1 { font-size: 28px; margin-top: 18px; }
+  .login-hero ul { margin-top: 20px; gap: 10px; }
+  .login-logo { padding: 11px; border-radius: 20px; }
+  .login-logo img { width: 54px; height: 54px; }
+  .login-form-side { padding: 0 16px calc(28px + env(safe-area-inset-bottom)); align-items: flex-start; }
+  .login-card {
+    max-width: 480px; margin-top: -34px; position: relative; z-index: 2;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 28px; padding: 26px 22px;
+    box-shadow: 0 24px 54px -22px rgba(8,23,51,.38);
+  }
+  html[data-theme="dark"] .login-card { background: var(--card); border-color: var(--border); }
+  .login-card .input { min-height: 54px; border-radius: 16px; font-size: 16px; padding: 14px 16px; }
+  .login-card .btn-primary {
+    min-height: 54px; border-radius: 999px; font-size: 16px;
+    box-shadow: 0 14px 30px -14px rgba(10,30,60,.65);
+  }
+  .login-card .btn-ghost { min-height: 48px; }
+}
+
+/* Ajustes finos v3 (conferidos em foto mobile 390px) */
+.topbar-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+.match-teams { align-items: center; }
+.match-team .mt-name { text-align: center; }
+@media (max-width: 900px) {
+  .page-actions .btn { flex: 1; justify-content: center; }
+  .topbar-title { font-size: 17px; }
+}
