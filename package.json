@@ -1,0 +1,17 @@
+{
+  "name": "app-ccaf",
+  "version": "0.1.0",
+  "description": "APP CCAF — Plataforma de gestão esportiva da Confederação CCAF",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/index.js",
+    "seed": "node server/seed.js",
+    "reset": "node server/seed.js --fresh",
+    "test": "node scripts/test.js",
+    "icons": "node scripts/gen-icons.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

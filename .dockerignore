@@ -1,0 +1,10 @@
+.git
+data
+data-test
+.env
+*.log
+upload-dump
+docs
+scripts
+CHANGELOG.md
+README.md

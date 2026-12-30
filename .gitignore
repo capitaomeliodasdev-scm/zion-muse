@@ -1,0 +1,16 @@
+# Dependências (este projeto não possui dependências externas)
+node_modules/
+
+# Dados locais (banco SQLite + uploads) — nunca versionar
+data/
+data-test/
+
+# Segredos
+.env
+
+# Logs e temporários
+*.log
+/tmp/
+.DS_Store
+data-demo/
+demo-widget.html
