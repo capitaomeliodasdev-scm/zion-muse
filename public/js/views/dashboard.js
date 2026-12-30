@@ -20,7 +20,7 @@ function matchCards(list) {
 
 function heroNextMatch(m, fallbackTitle, fallbackSub) {
   if (!m) return `<div class="hero-card"><div class="hero-eyebrow">CCAF</div>
-    <h2>${fallbackTitle}</div><p>${fallbackSub}</div></div>`;
+    <h2>${fallbackTitle}</h2><p>${fallbackSub}</p></div>`;
   return `<div class="hero-card rowclick" data-match="${m.id}" style="cursor:pointer">
     <div class="hero-eyebrow">Próximo jogo · ${ui.fmtDateTime(m.date_time)}</div>
     <div class="hero-match">
@@ -28,13 +28,51 @@ function heroNextMatch(m, fallbackTitle, fallbackSub) {
       <div class="hero-vs">${m.placar || '×'}</div>
       <div class="hero-team">${ui.crest(m.away, 'crest-lg')}<span>${ui.esc(m.away?.name || 'A definir')}</span></div>
     </div>
-    <p>${ui.esc(m.competition?.name || '')}${m.venue ? ' · ' + ui.esc(m.venue) : ''}</div>
+    <p>${ui.esc(m.competition?.name || '')}${m.venue ? ' · ' + ui.esc(m.venue) : ''}</p>
   </div>`;
 }
 function quickActions(items) {
   return `<div class="quick-actions">${items.map(i => `
     <a class="quick-tile" href="${i.link}"><span class="qt-ico ${i.cls || ''}">${ui.icons[i.icon] || ''}</span>
     <span class="qt-title">${i.label}</span>${i.count ? `<b class="quick-count">${i.count}</b>` : ''}</a>`).join('')}</div>`;
+}
+
+// Primeiros passos: aparece pro admin enquanto a competição não está montada
+function firstSteps(d) {
+  const t = d.totais, p = d.pendencias;
+  const totalClubes = (t.clubes_ativos || 0) + (p.clubes_pendentes || 0);
+  const temCampeonato = (t.competicoes_ativas || 0) > 0;
+  const temJogos = (d.proximas_partidas || []).length > 0;
+  if (totalClubes > 0 && temCampeonato && temJogos) return '';
+  const steps = [
+    { done: totalClubes > 0, icon: 'club', title: '1. Criar os clubes (com escudo)',
+      sub: totalClubes ? `${totalClubes} clube(s) cadastrado(s)` : 'Nome, sigla, cidade e a foto do escudo de cada time',
+      link: '#/clubes' },
+    { done: temCampeonato, icon: 'trophy', title: '2. Criar o campeonato e inscrever os clubes',
+      sub: temCampeonato ? 'Campeonato criado' : 'Nome, temporada e os clubes participantes',
+      link: '#/competicoes' },
+    { done: temJogos, icon: 'calendar', title: '3. Gerar a tabela',
+      sub: temJogos ? 'Jogos marcados' : 'Pontos corridos ou mata-mata, com data da primeira rodada',
+      link: '#/competicoes' },
+    { done: false, icon: 'users', title: '4. Criar os acessos dos dirigentes',
+      sub: 'Cada dirigente entra com usuário e senha temporária próprios',
+      link: '#/administracao?tab=usuarios' },
+    { done: temCampeonato, icon: 'send', title: '5. Compartilhar o link público com a torcida',
+      sub: 'Tabela, jogos e artilharia abertos, sem precisar de login',
+      link: '/publico', external: true },
+  ];
+  return `<div class="card" style="margin-bottom:18px">
+    <div class="card-head"><h3>${ui.icons.check} Primeiros passos pra deixar a competição pronta</h3></div>
+    <div class="card-pad" style="padding-top:8px">
+      ${steps.map(st => `
+      <a class="task-item" href="${st.link}" ${st.external ? 'target="_blank" rel="noopener"' : ''} style="text-decoration:none;color:inherit;${st.done ? 'opacity:.65' : ''}">
+        <span class="task-ico">${st.done ? ui.icons.check : ui.icons[st.icon]}</span>
+        <span class="task-main"><span class="task-title">${st.title}${st.done ? ' — feito' : ''}</span>
+        <span class="task-sub" style="display:block">${st.sub}</span></span>
+        <span class="task-arrow" style="font-size:22px;line-height:1">›</span>
+      </a>`).join('')}
+    </div>
+  </div>`;
 }
 
 export default async function (el) {
@@ -64,6 +102,7 @@ export default async function (el) {
         <a class="btn btn-accent" href="#/administracao?tab=usuarios">${ui.icons.users} Criar acesso</a>
       </div>
     </div>
+    ${d.perfil === 'admin' ? firstSteps(d) : ''}
     ${heroNextMatch(d.proximas_partidas?.[0], 'Nenhum jogo marcado', 'Crie um campeonato e gere a tabela em poucos cliques.')}
     ${quickActions([
       { label: 'Novo campeonato', icon: 'trophy', link: '#/competicoes', cls: 'yellow' },

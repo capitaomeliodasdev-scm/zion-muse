@@ -7,12 +7,15 @@
 // Isolamento: dirigente vê apenas o elenco do próprio clube
 // (e jogadores livres), jogador vê o próprio clube.
 // ============================================================
+const fs = require('fs');
+const path = require('path');
 const { getDb } = require('../lib/db');
-const { nowISO, nextCcafId, escapeLike, STATUS_LABEL } = require('../lib/util');
+const config = require('../lib/env');
+const { nowISO, nextCcafId, escapeLike, STATUS_LABEL, sniffMime, MIME_EXT, randomHex } = require('../lib/util');
 const { hashPassword, generateTempPassword } = require('../lib/passwords');
 const audit = require('../lib/audit');
 const { notify, notifyAdmins } = require('../lib/notify');
-const { HttpError } = require('../lib/http');
+const { HttpError, can } = require('../lib/http');
 const { mapPlayer } = require('../lib/maps');
 const { assertCanSeeClub } = require('./clubs');
 const { qrSvg } = require('../lib/qrcode');
@@ -218,6 +221,52 @@ function register(app) {
     }
     const p = playerRow(info.lastInsertRowid);
     return { player: mapPlayer(p, { club: p.club_id ? clubRow(p.club_id) : null }), ...(credencial ? { credencial_temporaria: credencial.credencial_temporaria } : {}) };
+  });
+
+  // ---- Foto do jogador: CCAF (players.manage), dirigente do clube ou o próprio jogador ----
+  function assertCanManagePhoto(user, player) {
+    if (!player) throw new HttpError(404, 'nao_encontrado', 'Jogador não encontrado.');
+    if (can(user, 'players.manage')) return;
+    if (user.role === 'dirigente' && player.club_id && user.club_id === player.club_id) return;
+    if (user.player_id && user.player_id === player.id) return;
+    throw new HttpError(403, 'sem_permissao', 'Você não pode alterar a foto deste jogador.');
+  }
+  function removePhotoFile(rel) {
+    if (!rel) return;
+    try { fs.unlinkSync(path.join(config.UPLOAD_DIR, rel)); } catch {}
+  }
+
+  app.post('/api/v1/players/:id/photo', (ctx) => {
+    const db = getDb();
+    const id = parseInt(ctx.params.id, 10);
+    const player = playerRow(id);
+    assertCanManagePhoto(ctx.user, player);
+    const data = (ctx.body?.data_base64 || '');
+    let buf;
+    try { buf = Buffer.from(data, 'base64'); } catch { buf = null; }
+    const mime = sniffMime(buf);
+    if (!mime || !mime.startsWith('image/')) throw new HttpError(400, 'arquivo_invalido', 'Envie uma imagem PNG, JPG ou WebP válida.');
+    if (buf.length > config.MAX_IMAGE_MB * 1024 * 1024) throw new HttpError(413, 'arquivo_grande', `Imagem acima de ${config.MAX_IMAGE_MB} MB.`);
+    const rel = `players/${randomHex(12)}.${MIME_EXT[mime]}`;
+    fs.mkdirSync(path.join(config.UPLOAD_DIR, 'players'), { recursive: true });
+    fs.writeFileSync(path.join(config.UPLOAD_DIR, rel), buf);
+    db.prepare('UPDATE players SET photo_path = ? WHERE id = ?').run(rel, id);
+    if (player.photo_path && player.photo_path !== rel) removePhotoFile(player.photo_path);
+    audit.log(ctx.user.id, 'jogador.atualizado', 'players', id, { nome: player.full_name, campos: { foto: { de: player.photo_path ?? null, para: rel } } }, ctx.ip);
+    const np = playerRow(id);
+    return mapPlayer(np, { club: np.club_id ? clubRow(np.club_id) : null });
+  });
+
+  app.delete('/api/v1/players/:id/photo', (ctx) => {
+    const db = getDb();
+    const id = parseInt(ctx.params.id, 10);
+    const player = playerRow(id);
+    assertCanManagePhoto(ctx.user, player);
+    db.prepare('UPDATE players SET photo_path = NULL WHERE id = ?').run(id);
+    removePhotoFile(player.photo_path);
+    audit.log(ctx.user.id, 'jogador.atualizado', 'players', id, { nome: player.full_name, campos: { foto: { de: player.photo_path ?? null, para: null } } }, ctx.ip);
+    const np = playerRow(id);
+    return mapPlayer(np, { club: np.club_id ? clubRow(np.club_id) : null });
   });
 
   // ---- Atualizar jogador (administração) ----

@@ -16,7 +16,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8',
+  '.ico': 'image/x-icon', '.webp': 'image/webp', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2', '.woff': 'font/woff',
 };
 
@@ -69,7 +69,7 @@ function registerMedia(app) {
   app.get('/api/v1/media/:folder/:file', { auth: false }, (ctx) => {
     const folder = ctx.params.folder;
     const file = ctx.params.file;
-    if (!['clubs', 'players'].includes(folder) || !/^[a-f0-9]+\.(png|jpg|jpeg)$/.test(file)) {
+    if (!['clubs', 'players'].includes(folder) || !/^[a-f0-9]+\.(png|jpg|jpeg|webp)$/.test(file)) {
       throw new HttpError(404, 'nao_encontrado', 'Recurso não encontrado.');
     }
     const full = path.join(config.UPLOAD_DIR, folder, file);
@@ -86,6 +86,8 @@ function createHandler() {
 
   const app = createApp();
   app.get('/api/health', { auth: false }, (ctx) => ctx.send({ ok: true, app: 'APP CCAF', versao: config.APP_VERSION, horario: new Date().toISOString() }));
+  // Front usa pra saber se mostra credenciais TESTE (só em demonstração)
+  app.get('/api/v1/config', { auth: false }, (ctx) => ctx.send({ demo: config.SEED_DEMO }));
 
   require('./routes/auth').register(app);
   require('./routes/users').register(app);

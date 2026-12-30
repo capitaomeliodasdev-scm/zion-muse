@@ -14,8 +14,8 @@ export default async function (el) {
       <div class="tag">Gestão esportiva da Confederação CCAF</div>
       <ul>
         <li>${ui.icons.shield} Clubes, dirigentes e jogadores em um só lugar</li>
-        <li>${ui.icons.trophy} Competições, partidas e súmulas online</li>
-        <li>${ui.icons.chart} Classificações e estatísticas oficiais</li>
+        <li>${ui.icons.trophy} Campeonatos, jogos e súmulas online</li>
+        <li>${ui.icons.chart} Tabela, artilharia e estatísticas oficiais</li>
         <li>${ui.icons.mail} Central de mensagens interna — sem depender de WhatsApp</li>
       </ul>
     </div>
@@ -40,7 +40,7 @@ export default async function (el) {
           <div class="divider" style="margin:8px 0"></div>
           <button type="button" class="btn btn-ghost" id="recover-btn" style="justify-content:center">${ui.icons.key} Esqueci minha senha — solicitar à CCAF</button>
         </form>
-        <div class="login-idents">
+        <div class="login-idents" id="demo-creds" style="display:none">
           <details>
             <summary>Ambiente de demonstração (dados TESTE)</summary>
             <div style="margin-top:8px;line-height:2">
@@ -55,6 +55,12 @@ export default async function (el) {
       </div>
     </div>
   </div>`;
+
+  // Credenciais TESTE só aparecem em ambiente de demonstração.
+  // Se a consulta falhar, o bloco continua escondido (uso real limpo).
+  api.get('/config')
+    .then(cfg => { if (cfg?.demo) el.querySelector('#demo-creds').style.display = ''; })
+    .catch(() => {});
 
   const form = el.querySelector('#login-form');
   form.addEventListener('submit', async (e) => {

@@ -11,17 +11,22 @@ export default async function (el, { params }) {
   const p = await api.get(`/players/${params.id}`);
   const staff = isStaff();
   const isSelf = store.user.player_id === p.id;
+  const canPhoto = (staff && can('players.manage')) || isSelf ||
+    (store.user.role === 'dirigente' && p.club_id && store.user.club_id === p.club_id);
 
   el.innerHTML = `
   <div class="page-head">
     <div style="display:flex;gap:16px;align-items:center">
-      ${p.photo_url ? `<img class="crest crest-lg" src="${ui.esc(p.photo_url)}">` : `<div class="avatar green" style="width:74px;height:74px;border-radius:16px;font-size:24px">${ui.esc(ui.initials(p.full_name))}</div>`}
+      <div id="player-photo" ${canPhoto ? 'title="Toque pra trocar a foto" style="cursor:pointer"' : ''}>
+        ${p.photo_url ? `<img class="crest crest-lg" src="${ui.esc(p.photo_url)}" alt="Foto de ${ui.esc(p.full_name)}" style="width:84px;height:84px;object-fit:cover;border-radius:16px">` : `<div class="avatar green" style="width:84px;height:84px;border-radius:16px;font-size:26px">${ui.esc(ui.initials(p.full_name))}</div>`}
+      </div>
       <div>
         <div class="page-title" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${ui.esc(p.full_name)} ${ui.testBadge(p.is_test)}</div>
         <div class="page-sub">${ui.esc(p.ccaf_id)} · ${ui.esc(p.position || 'sem posição')}${p.shirt_number ? ' · camisa ' + p.shirt_number : ''}</div>
       </div>
     </div>
     <div class="page-actions">
+      ${canPhoto ? `<button class="btn btn-outline" id="photo-btn">${ui.icons.user} Foto</button>` : ''}
       ${staff && can('players.manage') ? `<button class="btn btn-outline" id="edit-player">${ui.icons.cog} Editar</button>` : ''}
       ${staff && can('users.manage') && !p.has_account ? `<button class="btn btn-accent" id="create-access">${ui.icons.key} Criar acesso</button>` : ''}
       <button class="btn btn-primary" id="player-card">${ui.icons.file} Carteirinha</button>
@@ -77,6 +82,59 @@ export default async function (el, { params }) {
       </div>
     </div>
   </div>`;
+
+  // Foto do jogador (CCAF, dirigente do clube ou o próprio jogador)
+  function openPhotoModal() {
+    const m = ui.modal({
+      title: 'Foto do jogador',
+      body: `<form id="ph-form" class="form-grid">
+        <div style="display:flex;gap:16px;align-items:center">
+          <img id="ph-preview" src="${p.photo_url ? ui.esc(p.photo_url) : ''}" alt="Foto atual"
+            style="width:96px;height:96px;object-fit:cover;border-radius:16px;border:1px solid var(--border);${p.photo_url ? '' : 'display:none'}">
+          <div style="flex:1">
+            <div style="font-weight:700;margin-bottom:4px">${p.photo_url ? 'Foto atual' : 'Sem foto ainda'}</div>
+            <div style="color:var(--muted);font-size:13px">Escolha uma foto do celular ou computador (PNG, JPG ou WebP, até 2 MB). Ela aparece no elenco, na carteirinha e nas súmulas.</div>
+          </div>
+        </div>
+        <div class="field"><label>Foto</label>
+          <input class="input" type="file" name="file" accept="image/*"></div>
+      </form>`,
+      footer: `${p.photo_url ? `<button class="btn btn-outline" id="remove-ph" style="margin-right:auto;color:var(--red,#c0392b)">Remover foto</button>` : ''}
+               <button class="btn btn-outline" data-close>Cancelar</button>
+               <button class="btn btn-primary" id="save-ph">${ui.icons.check} Enviar foto</button>`,
+    });
+    const input = m.el.querySelector('input[type=file]');
+    const preview = m.el.querySelector('#ph-preview');
+    input.addEventListener('change', () => {
+      const f = input.files[0];
+      if (f) { preview.src = URL.createObjectURL(f); preview.style.display = ''; }
+    });
+    m.el.querySelector('#save-ph').addEventListener('click', async () => {
+      const form = m.el.querySelector('#ph-form');
+      if (!input.files[0]) { ui.showFormError(form, 'Escolha uma foto primeiro.'); return; }
+      const b64 = await api.fileToBase64(input.files[0]);
+      try {
+        await api.post(`/players/${p.id}/photo`, { data_base64: b64.data_base64 });
+        m.close();
+        ui.toast('Foto atualizada.', 'success');
+        reload();
+      } catch (err) { ui.showFormError(form, err.message); }
+    });
+    const removeBtn = m.el.querySelector('#remove-ph');
+    if (removeBtn) removeBtn.addEventListener('click', async () => {
+      if (!await ui.confirmDialog('Remover a foto do jogador?', { okLabel: 'Remover', danger: true })) return;
+      try {
+        await api.del(`/players/${p.id}/photo`);
+        m.close();
+        ui.toast('Foto removida.', 'success');
+        reload();
+      } catch (err) { ui.toast(err.message, 'error'); }
+    });
+  }
+  const photoBtn = el.querySelector('#photo-btn');
+  if (photoBtn) photoBtn.addEventListener('click', openPhotoModal);
+  const photoEl = el.querySelector('#player-photo');
+  if (photoEl && canPhoto) photoEl.addEventListener('click', openPhotoModal);
 
   // Editar (administração)
   const editBtn = el.querySelector('#edit-player');

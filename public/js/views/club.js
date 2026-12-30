@@ -52,8 +52,9 @@ export default async function (el, { params, def }) {
     </div>
     <div class="page-actions">
       <a class="btn btn-outline" href="${api.uploadUrl(`/clubs/${club.id}/sheet.pdf`)}" target="_blank" id="ficha-btn">${ui.icons.print} Ficha institucional (PDF)</a>
+      ${(staff && can('clubs.manage')) || (store.user.role === 'dirigente' && store.user.club_id === club.id) ? `
+        <button class="btn btn-outline" id="shield-btn">${ui.icons.shield} Escudo do time</button>` : ''}
       ${staff && can('clubs.manage') ? `
-        <button class="btn btn-outline" id="shield-btn">${ui.icons.shield} Escudo</button>
         ${club.status !== 'ativo' ? `<button class="btn btn-success" id="activate-btn">${ui.icons.check} Ativar</button>` : ''}
         ${club.status === 'ativo' ? `<button class="btn btn-outline" id="suspend-btn">${ui.icons.warn} Suspender</button>` : ''}` : ''}
     </div>
@@ -259,18 +260,26 @@ export default async function (el, { params, def }) {
     });
   });
 
-  // Escudo (CCAF)
+  // Escudo do time (CCAF ou dirigente do próprio clube)
   const shieldBtn = el.querySelector('#shield-btn');
   if (shieldBtn) shieldBtn.addEventListener('click', () => {
     const m = ui.modal({
-      title: 'Enviar escudo do clube',
+      title: 'Escudo do time',
       body: `<form id="sh-form" class="form-grid">
-        <div class="field"><label>Imagem (PNG ou JPG, até 2 MB)</label>
-          <input class="input" type="file" name="file" accept="image/png,image/jpeg" required></div>
-        <img id="sh-preview" style="max-height:140px;border-radius:12px;border:1px solid var(--border);display:none">
+        <div style="display:flex;gap:16px;align-items:center">
+          <img id="sh-preview" src="${club.shield_url ? ui.esc(club.shield_url) : ''}" alt="Escudo atual"
+            style="width:96px;height:96px;object-fit:contain;border-radius:16px;border:1px solid var(--border);background:var(--surface,#fff);${club.shield_url ? '' : 'display:none'}">
+          <div style="flex:1">
+            <div style="font-weight:700;margin-bottom:4px">${club.shield_url ? 'Escudo atual' : 'Sem escudo ainda'}</div>
+            <div style="color:var(--muted);font-size:13px">Escolha uma imagem do celular ou computador (PNG, JPG ou WebP, até 2 MB). Ela aparece na tabela, nos jogos e na página pública.</div>
+          </div>
+        </div>
+        <div class="field"><label>Imagem do escudo</label>
+          <input class="input" type="file" name="file" accept="image/*"></div>
       </form>`,
-      footer: `<button class="btn btn-outline" data-close>Cancelar</button>
-               <button class="btn btn-primary" id="save-sh">${ui.icons.check} Enviar</button>`,
+      footer: `${club.shield_url ? `<button class="btn btn-outline" id="remove-sh" style="margin-right:auto;color:var(--red,#c0392b)">Remover escudo</button>` : ''}
+               <button class="btn btn-outline" data-close>Cancelar</button>
+               <button class="btn btn-primary" id="save-sh">${ui.icons.check} Enviar escudo</button>`,
     });
     const input = m.el.querySelector('input[type=file]');
     const preview = m.el.querySelector('#sh-preview');
@@ -280,7 +289,7 @@ export default async function (el, { params, def }) {
     });
     m.el.querySelector('#save-sh').addEventListener('click', async () => {
       const form = m.el.querySelector('#sh-form');
-      if (!input.files[0]) { ui.showFormError(form, 'Selecione uma imagem.'); return; }
+      if (!input.files[0]) { ui.showFormError(form, 'Escolha uma imagem primeiro.'); return; }
       const b64 = await api.fileToBase64(input.files[0]);
       try {
         await api.post(`/clubs/${club.id}/shield`, { data_base64: b64.data_base64 });
@@ -288,6 +297,16 @@ export default async function (el, { params, def }) {
         ui.toast('Escudo atualizado.', 'success');
         route_reload();
       } catch (err) { ui.showFormError(form, err.message); }
+    });
+    const removeBtn = m.el.querySelector('#remove-sh');
+    if (removeBtn) removeBtn.addEventListener('click', async () => {
+      if (!await ui.confirmDialog('Remover o escudo do time?', { okLabel: 'Remover', danger: true })) return;
+      try {
+        await api.del(`/clubs/${club.id}/shield`);
+        m.close();
+        ui.toast('Escudo removido.', 'success');
+        route_reload();
+      } catch (err) { ui.toast(err.message, 'error'); }
     });
   });
 

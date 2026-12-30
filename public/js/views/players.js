@@ -144,6 +144,13 @@ export default async function (el, { query }) {
         <div class="field"><label>Posição</label><select class="input" name="position"><option value="">—</option>${POSITIONS.map(p => `<option>${p}</option>`).join('')}</select></div>
         <div class="field"><label>Número da camisa</label><input class="input" type="number" name="shirt_number" min="1" max="99"></div>
         <div class="field"><label>Clube</label><select class="input" name="club_id"><option value="">Sem clube (livre)</option>${clubs.map(c => `<option value="${c.id}">${ui.esc(c.name)}</option>`).join('')}</select></div>
+        <div class="field" style="grid-column:1/-1"><label>Foto do jogador (opcional)</label>
+          <div style="display:flex;gap:14px;align-items:center">
+            <img id="player-photo-preview" alt="Prévia da foto" style="width:72px;height:72px;object-fit:cover;border-radius:14px;border:1px solid var(--border);display:none">
+            <input class="input" type="file" id="player-photo-file" accept="image/*" style="flex:1">
+          </div>
+          <div style="color:var(--muted);font-size:12.5px;margin-top:4px">PNG, JPG ou WebP, até 2 MB. Dá pra trocar depois na página do jogador.</div>
+        </div>
         <label class="field" style="display:flex;gap:9px;align-items:center;grid-column:1/-1;margin-top:4px">
           <input type="checkbox" name="create_access" style="width:17px;height:17px">
           <span><b>Criar acesso do jogador</b> — gera credencial temporária individual</span>
@@ -152,6 +159,12 @@ export default async function (el, { query }) {
       footer: `<button class="btn btn-outline" data-close>Cancelar</button>
                <button class="btn btn-primary" id="save-np">${ui.icons.check} Cadastrar</button>`,
     });
+    const photoInput = m.el.querySelector('#player-photo-file');
+    const photoPreview = m.el.querySelector('#player-photo-preview');
+    photoInput.addEventListener('change', () => {
+      const f = photoInput.files[0];
+      if (f) { photoPreview.src = URL.createObjectURL(f); photoPreview.style.display = ''; }
+    });
     m.el.querySelector('#save-np').addEventListener('click', async () => {
       const form = m.el.querySelector('#np-form');
       const data = ui.readForm(form);
@@ -159,6 +172,12 @@ export default async function (el, { query }) {
       if (data.club_id === '') delete data.club_id;
       try {
         const r = await api.post('/players', data);
+        if (photoInput.files[0] && r.player?.id) {
+          try {
+            const b64 = await api.fileToBase64(photoInput.files[0]);
+            await api.post(`/players/${r.player.id}/photo`, { data_base64: b64.data_base64 });
+          } catch (e) { ui.toast(`Jogador criado, mas a foto não subiu: ${e.message}`, 'error'); }
+        }
         m.close();
         ui.toast(`Jogador cadastrado: ${r.player.full_name} (${r.player.ccaf_id}).`, 'success');
         if (r.credencial_temporaria) ui.credentialModal(r.credencial_temporaria, 'Acesso do jogador criado');
