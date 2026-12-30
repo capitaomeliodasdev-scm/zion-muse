@@ -96,7 +96,7 @@ export function roleBadge(role) {
   return `<span class="badge ${ROLE_TONE[role] || 'gray'}">${esc(ROLE_LABEL[role] || role)}</span>`;
 }
 export function testBadge(isTest) {
-  return isTest ? '<span class="badge test" title="Registro demonstrativo">TESTE</span>' : '';
+  return ''; // uso real: sem selo de demonstração
 }
 
 export function initials(name) {

@@ -33,14 +33,16 @@ const config = {
   PORT: int('PORT', 3000),
   HOST: str('HOST', '0.0.0.0'),
   DATA_DIR: path.resolve(ROOT, str('DATA_DIR', './data')),
-  ADMIN_USERNAME: str('ADMIN_USERNAME', 'admin'),
-  ADMIN_INITIAL_PASSWORD: str('ADMIN_INITIAL_PASSWORD', 'Ccaf@Admin2026'),
+  ADMIN_USERNAME: str('ADMIN_USERNAME', 'meliodas'),
+  ADMIN_NAME: str('ADMIN_NAME', 'Meliodas'),
+  ADMIN_EMAIL: str('ADMIN_EMAIL', ''),
+  ADMIN_INITIAL_PASSWORD: str('ADMIN_INITIAL_PASSWORD', ''),
   TEMP_PASSWORD_TTL_DAYS: int('TEMP_PASSWORD_TTL_DAYS', 7),
   TOKEN_TTL_DAYS: int('TOKEN_TTL_DAYS', 30),
   MAX_UPLOAD_MB: int('MAX_UPLOAD_MB', 5),
   MAX_IMAGE_MB: int('MAX_IMAGE_MB', 2),
   // Produção: SEED_DEMO=false cria só o administrador, sem contas/dados TESTE
-  SEED_DEMO: str('SEED_DEMO', 'true').toLowerCase() !== 'false',
+  SEED_DEMO: false, // uso real: nunca cria dados de demonstração
   // Web Push (VAPID). Vazias = gera uma vez e persiste em DATA_DIR/vapid.json
   VAPID_PUBLIC_KEY: str('VAPID_PUBLIC_KEY', ''),
   VAPID_PRIVATE_KEY: str('VAPID_PRIVATE_KEY', ''),

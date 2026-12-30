@@ -117,9 +117,6 @@ function buildFichaClube(club) {
   pdf.roundRect(44, y + 12, w, 26, 13, { fill: true });
   pdf.text(stLabel, 44 + w / 2, y + 20, { size: 10, bold: true, color: '#FFFFFF', align: 'center' });
 
-  if (club.is_test) {
-    pdf.text('REGISTRO DEMONSTRATIVO (TESTE)', 44 + w + 14, y + 20, { size: 9, bold: true, color: '#C0392B' });
-  }
 
   // Bloco de identificação visual
   y += 70;

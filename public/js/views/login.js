@@ -40,27 +40,9 @@ export default async function (el) {
           <div class="divider" style="margin:8px 0"></div>
           <button type="button" class="btn btn-ghost" id="recover-btn" style="justify-content:center">${ui.icons.key} Esqueci minha senha — solicitar à CCAF</button>
         </form>
-        <div class="login-idents" id="demo-creds" style="display:none">
-          <details>
-            <summary>Ambiente de demonstração (dados TESTE)</summary>
-            <div style="margin-top:8px;line-height:2">
-              Administração: <code>admin</code> / <code>Ccaf@Admin2026</code><br>
-              Dirigente: <code>dir.alvinegro</code> / <code>Ccaf@Dir2026</code><br>
-              Auxiliar: <code>auxiliar1</code> / <code>Ccaf@Aux2026</code><br>
-              Jogador: <code>jogador.carlos</code> / <code>Ccaf@Jog2026</code>
-            </div>
-            <div style="margin-top:8px">No primeiro acesso o sistema exige a troca da senha temporária.</div>
-          </details>
-        </div>
       </div>
     </div>
   </div>`;
-
-  // Credenciais TESTE só aparecem em ambiente de demonstração.
-  // Se a consulta falhar, o bloco continua escondido (uso real limpo).
-  api.get('/config')
-    .then(cfg => { if (cfg?.demo) el.querySelector('#demo-creds').style.display = ''; })
-    .catch(() => {});
 
   const form = el.querySelector('#login-form');
   form.addEventListener('submit', async (e) => {

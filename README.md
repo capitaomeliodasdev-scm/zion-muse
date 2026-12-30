@@ -46,16 +46,7 @@ node server/index.js
 #    http://localhost:3000
 ```
 
-Na primeira execução o banco SQLite é criado em `./data/ccaf.db` (migrações versionadas aplicadas) e, se vazio, recebe **dados de demonstração identificados como TESTE**.
-
-### Contas de demonstração (senha temporária — o sistema exigirá troca no 1º acesso)
-
-| Perfil | Identificador CCAF | Usuário | Senha temporária |
-|---|---|---|---|
-| Administrador | CCAF-ADM-0001 | `admin` | `Ccaf@Admin2026` (ou `ADMIN_INITIAL_PASSWORD`) |
-| Auxiliar | CCAF-AUX-0001 | `auxiliar1` | `Ccaf@Aux2026` |
-| Dirigente | CCAF-DIR-0001/2/3 | `dir.alvinegro`, `dir.esporte`, `dir.atletico` | `Ccaf@Dir2026` |
-| Jogador | CCAF-JOG-0001 | `jogador.carlos` | `Ccaf@Jog2026` |
+Na primeira execução o banco SQLite é criado em `./data/ccaf.db` e nasce **limpo**: só a conta do criador/administrador (`ADMIN_USERNAME`), com a senha inicial de `ADMIN_INITIAL_PASSWORD` e troca obrigatória no primeiro acesso. Sem dados de demonstração.
 
 ### Scripts npm
 
@@ -75,7 +66,7 @@ npm run icons      # regenera ícones do PWA a partir do logo
 | `HOST` | 0.0.0.0 | Interface de escuta |
 | `DATA_DIR` | ./data | Banco SQLite + uploads (backup = copiar esta pasta) |
 | `ADMIN_USERNAME` | admin | Usuário do administrador inicial |
-| `ADMIN_INITIAL_PASSWORD` | Ccaf@Admin2026 | Senha temporária inicial do admin |
+| `ADMIN_INITIAL_PASSWORD` | (definir) | Senha temporária inicial do admin |
 | `TEMP_PASSWORD_TTL_DAYS` | 7 | Validade da credencial temporária |
 | `TOKEN_TTL_DAYS` | 30 | Validade da sessão |
 | `MAX_UPLOAD_MB` / `MAX_IMAGE_MB` | 5 / 2 | Limites de anexo/escudo |
@@ -88,7 +79,7 @@ npm run icons      # regenera ícones do PWA a partir do logo
 ccaf-app/
 ├── server/               # Back-end — Node puro, ZERO dependências
 │   ├── index.js          # Servidor HTTP + estáticos + segurança
-│   ├── seed.js           # Dados de demonstração (TESTE)
+│   ├── seed.js           # Primeiro acesso (só o administrador)
 │   ├── lib/
 │   │   ├── db.js         # SQLite nativo (node:sqlite) + migrações versionadas
 │   │   ├── env.js        # Configuração via .env
